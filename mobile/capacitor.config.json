@@ -1,0 +1,12 @@
+{
+  "appId": "com.demo.lantransfer",
+  "appName": "局域网互传",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

@@ -1,0 +1,33 @@
+# ---------- 依赖 ----------
+node_modules/
+
+# ---------- 构建产物 ----------
+dist/
+build/
+*.exe
+*.apk
+releases/
+
+# ---------- 运行时数据（可能含用户传输的文件）----------
+shared/
+
+# ---------- Capacitor 同步产物（由 sync-www.js / cap sync 生成）----------
+mobile/www/
+mobile/android/app/src/main/assets/public/
+mobile/android/app/src/main/assets/capacitor.config.json
+mobile/android/app/src/main/assets/capacitor.plugins.json
+
+# ---------- Android / Gradle ----------
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/android/app/build/
+mobile/android/captures/
+mobile/android/.idea/
+*.iml
+
+# ---------- 编辑器与系统 ----------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

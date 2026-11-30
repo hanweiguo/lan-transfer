@@ -1,0 +1,60 @@
+{
+  "name": "lan-transfer-desktop",
+  "version": "1.0.3",
+  "description": "LAN file transfer demo",
+  "main": "main.js",
+  "author": "Demo",
+  "private": true,
+  "scripts": {
+    "dev": "electron .",
+    "dist": "electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "com.demo.lantransfer",
+    "productName": "LAN Transfer",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js"
+    ],
+    "extraResources": [
+      {
+        "from": "../public",
+        "to": "public"
+      },
+      {
+        "from": "../server.js",
+        "to": "server.js"
+      }
+    ],
+    "win": {
+      "icon": "icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "portable": {
+      "artifactName": "LanTransfer-Portable-${version}.exe"
+    },
+    "artifactName": "LanTransfer-Setup-${version}.${ext}"
+  },
+  "devDependencies": {
+    "electron": "^37.0.0",
+    "electron-builder": "^26.18.0"
+  }
+}

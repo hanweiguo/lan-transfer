@@ -1,0 +1,9 @@
+{
+  "name": "lan-transfer-demo",
+  "version": "1.0.3",
+  "private": true,
+  "description": "局域网电脑与手机互传文件 demo（零依赖）",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

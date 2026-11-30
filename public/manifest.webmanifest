@@ -1,0 +1,19 @@
+{
+  "name": "局域网互传 · 手机端",
+  "short_name": "互传",
+  "description": "同一局域网下与电脑互传文件",
+  "start_url": "/m",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f7fb",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

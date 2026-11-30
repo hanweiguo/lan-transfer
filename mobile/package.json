@@ -1,0 +1,17 @@
+{
+  "name": "lan-transfer-mobile",
+  "version": "1.0.3",
+  "private": true,
+  "description": "局域网互传 · 手机 APK",
+  "scripts": {
+    "sync": "node sync-www.js && cap sync android",
+    "build": "node sync-www.js && cap sync android && cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
+  }
+}

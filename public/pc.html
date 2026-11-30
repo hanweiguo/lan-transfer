@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>局域网互传 · 电脑端</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">⇄</div>
+        <div>
+          <div class="brand-title">局域网互传 · 电脑端</div>
+          <div class="brand-sub">v1.0.3 · 自动发现两端，无需手动配置</div>
+        </div>
+      </div>
+      <div class="status-pill" id="status">服务运行中</div>
+    </header>
+
+    <div class="layout">
+      <main>
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">发送文件</div>
+              <div class="panel-sub">拖入文件或点击选择，可一次选多个</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="dropzone" id="dropzone">
+              <div class="dropzone-icon">📥</div>
+              <div class="dropzone-title">把文件拖到这里，或点击选择</div>
+              <div class="dropzone-hint">Demo 单文件上限 200 MB</div>
+            </div>
+            <div class="control-row">
+              <div class="field">
+                <span class="field-label">我的名称</span>
+                <input type="text" id="deviceName" maxlength="20">
+              </div>
+              <div class="field">
+                <span class="field-label">发送给</span>
+                <select id="target"><option value="">所有人</option></select>
+              </div>
+            </div>
+            <div class="upload-queue" id="queue"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">传输站</div>
+              <div class="panel-sub">两端上传的文件都会出现在这里</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="count-badge" id="fileCount">0 个文件</span>
+              <button class="btn btn-sm" id="refreshBtn">重新搜索</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="file-list" id="fileList"><div class="empty">加载中…</div></div>
+          </div>
+        </section>
+      </main>
+
+      <aside>
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">在线设备</div>
+              <div class="panel-sub">打开页面的设备会自动出现</div>
+            </div>
+            <span class="count-badge" id="deviceCount">0</span>
+          </div>
+          <div class="panel-body">
+            <div class="device-list" id="deviceList"><div class="empty">暂无设备</div></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><div class="panel-title">快速开始</div></div>
+          <div class="panel-body">
+            <ol class="quick-list">
+              <li>电脑端和手机 APK 同时打开，两端自动发现，无需填写任何地址。</li>
+              <li>没识别到时，点「重新搜索」或手机上的「刷新」重试。</li>
+              <li>只有安装了本应用的设备才会出现在在线列表。</li>
+              <li>安装版文件保存在 <code>%APPDATA%\LAN Transfer\shared</code>。</li>
+            </ol>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" multiple hidden>
+  <script src="/common.js"></script>
+  <script src="/pc.js"></script>
+</body>
+</html>
