@@ -8,7 +8,7 @@ const dgram = require('dgram');
 const { randomUUID } = require('crypto');
 
 const APP_ID = 'lan-transfer';
-const APP_VERSION = '1.0.3';
+const APP_VERSION = '1.0.4';
 const UDP_PORT = 58765;
 const SELF_ID = randomUUID();
 const BROADCAST_INTERVAL = 3000;
