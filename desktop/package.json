@@ -1,6 +1,6 @@
 {
   "name": "lan-transfer-desktop",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "LAN file transfer demo",
   "main": "main.js",
   "author": "Demo",
