@@ -24,7 +24,7 @@ public class MobileServerPlugin extends Plugin {
             server = new MobileHttpServer(root,
                     call.getString("id", ""),
                     call.getString("name", "手机"),
-                    call.getString("version", "1.0.5"));
+                    call.getString("version", "1.0.6"));
             try {
                 server.start();
             } catch (Exception e) {
