@@ -61,7 +61,7 @@ const MobileServer = (() => {
       return callPlugin('MobileServer', 'start', {
         id: device.id,
         name: device.name,
-        version: device.version || '1.0.5'
+        version: device.version || '1.0.6'
       });
     },
     stop() {
