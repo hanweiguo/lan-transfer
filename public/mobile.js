@@ -1,7 +1,7 @@
 'use strict';
 
 const device = loadDevice('mobile');
-device.version = '1.0.5';
+device.version = '1.0.6';
 saveDevice(device);
 
 const $ = (id) => document.getElementById(id);
@@ -22,16 +22,16 @@ if (hostMode) {
 async function loadInfo() {
   const base = getApiBase();
   if (!base && isNativeApp()) {
-    $('connInfo').textContent = 'v1.0.5 · 正在搜索设备…';
+    $('connInfo').textContent = 'v1.0.6 · 正在搜索设备…';
     return;
   }
   try {
     const info = await API.get('/api/info');
     const ip = base ? new URL(base).hostname : (info.addresses[0] || location.hostname);
     const role = hostMode ? '主机' : '已连接';
-    $('connInfo').textContent = `v${info.version || '1.0.5'} · ${role} ${ip}:${info.port}`;
+    $('connInfo').textContent = `v${info.version || '1.0.6'} · ${role} ${ip}:${info.port}`;
   } catch (_) {
-    $('connInfo').textContent = 'v1.0.5 · 尚未连接设备';
+    $('connInfo').textContent = 'v1.0.6 · 尚未连接设备';
   }
 }
 
