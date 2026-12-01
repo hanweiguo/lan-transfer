@@ -1,7 +1,7 @@
 'use strict';
 
 const device = loadDevice('pc');
-device.version = '1.0.3';
+device.version = '1.0.4';
 saveDevice(device);
 
 const $ = (id) => document.getElementById(id);
