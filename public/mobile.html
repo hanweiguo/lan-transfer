@@ -19,7 +19,7 @@
         <div class="brand-mark">⇄</div>
         <div>
           <div class="brand-title">局域网互传 · 手机端</div>
-          <div class="brand-sub" id="connInfo">v1.0.3 · 正在搜索电脑…</div>
+          <div class="brand-sub" id="connInfo">v1.0.5 · 正在搜索设备…</div>
         </div>
       </div>
       <div class="status-pill" id="status">已连接</div>
@@ -36,9 +36,14 @@
         <select id="target"><option value="">所有人</option></select>
       </div>
       <div class="target-line">
-        <span class="field-label">电脑</span>
+        <span class="field-label">连接</span>
         <span class="hint" id="discoveryStatus" style="flex:1;margin:0">正在自动搜索…</span>
         <button class="btn btn-sm" id="refreshBtn">刷新</button>
+      </div>
+      <div class="target-line">
+        <span class="field-label">主机模式</span>
+        <span class="hint" id="hostHint" style="flex:1;margin:0">关闭 · 可连接其他设备</span>
+        <button class="btn btn-sm" id="hostBtn">开启</button>
       </div>
       <button class="install-btn" id="installBtn" hidden>安装到主屏幕</button>
     </section>
