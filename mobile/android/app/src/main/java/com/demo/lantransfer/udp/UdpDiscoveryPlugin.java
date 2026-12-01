@@ -29,18 +29,22 @@ import java.util.TimerTask;
 public class UdpDiscoveryPlugin extends Plugin {
     private static final String TAG = "UdpDiscovery";
     private static final String APP_ID = "lan-transfer";
-    private static final String VERSION = "1.0.2";
+    private static final String VERSION = "1.0.5";
     private static final int PORT = 58765;
 
     private DatagramSocket socket;
     private Timer timer;
     private String deviceId = "";
     private String deviceName = "手机";
+    private int servicePort = 0;
+    private boolean hostMode = false;
 
     @PluginMethod
     public void start(PluginCall call) {
         deviceId = call.getString("id", deviceId);
         deviceName = call.getString("name", deviceName);
+        servicePort = call.getInt("port", 0);
+        hostMode = call.getBoolean("host", false);
         startSocket();
         broadcast();
         JSObject result = new JSObject();
@@ -96,14 +100,20 @@ public class UdpDiscoveryPlugin extends Plugin {
                     JSONObject info = new JSONObject(text);
                     if (!APP_ID.equals(info.optString("app", ""))) continue;
                     if (deviceId.equals(info.optString("id", ""))) continue;
-                    if (!"pc".equals(info.optString("kind", ""))) continue;
+                    String kind = info.optString("kind", "");
+                    boolean remoteHost = info.optBoolean("host", false);
+                    int remotePort = info.optInt("port", 0);
+                    // 只连接提供文件服务的设备：电脑端，或开启了主机模式的手机
+                    if (!"pc".equals(kind) && !(remoteHost && "mobile".equals(kind))) continue;
+                    if (remotePort <= 0) continue;
 
                     JSObject result = new JSObject();
                     result.put("id", info.optString("id", ""));
-                    result.put("name", info.optString("name", "电脑"));
+                    result.put("name", info.optString("name", remoteHost ? "手机主机" : "电脑"));
                     result.put("version", info.optString("version", ""));
                     result.put("ip", packet.getAddress().getHostAddress());
-                    result.put("port", info.optInt("port", 8765));
+                    result.put("port", remotePort);
+                    result.put("host", remoteHost);
                     notifyListeners("discovered", result);
                 } catch (Exception ignored) {
                     // 忽略非本应用的广播或格式错误的包
@@ -129,7 +139,8 @@ public class UdpDiscoveryPlugin extends Plugin {
             info.put("id", deviceId);
             info.put("name", deviceName);
             info.put("kind", "mobile");
-            info.put("port", 0);
+            info.put("port", servicePort);
+            info.put("host", hostMode);
             byte[] data = info.toString().getBytes(StandardCharsets.UTF_8);
             DatagramPacket packet = new DatagramPacket(data, data.length,
                     InetAddress.getByName("255.255.255.255"), PORT);
