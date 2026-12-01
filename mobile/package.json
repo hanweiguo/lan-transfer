@@ -1,6 +1,6 @@
 {
   "name": "lan-transfer-mobile",
-  "version": "1.0.3",
+  "version": "1.0.5",
   "private": true,
   "description": "局域网互传 · 手机 APK",
   "scripts": {
