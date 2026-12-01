@@ -66,7 +66,7 @@ public class MobileHttpServer {
         this.metaFile = new File(sharedDir, ".meta.properties");
         this.selfId = selfId == null ? "" : selfId;
         this.selfName = selfName == null ? "手机" : selfName;
-        this.version = version == null ? "1.0.5" : version;
+        this.version = version == null ? "1.0.6" : version;
         this.port = port > 0 ? port : PORT;
     }
 
@@ -622,7 +622,7 @@ public class MobileHttpServer {
     public static void main(String[] args) throws Exception {
         File root = new File(args.length > 0 ? args[0] : ".");
         int testPort = args.length > 1 ? Integer.parseInt(args[1]) : PORT;
-        MobileHttpServer server = new MobileHttpServer(root, "test-host", "测试手机主机", "1.0.4", testPort);
+        MobileHttpServer server = new MobileHttpServer(root, "test-host", "测试手机主机", "1.0.6", testPort);
         server.start();
         System.out.println("TEST SERVER READY port=" + testPort + " root=" + server.getSharedDir().getAbsolutePath());
         Thread.currentThread().join();
