@@ -41,7 +41,7 @@ async function start() {
     height: 820,
     minWidth: 940,
     minHeight: 620,
-    title: '局域网互传 · 电脑端 v1.0.3',
+    title: '局域网互传 · 电脑端 v1.0.4',
     backgroundColor: '#f6f8fb',
     webPreferences: {
       nodeIntegration: false,
