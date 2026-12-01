@@ -1,49 +1,64 @@
 'use strict';
 
 const device = loadDevice('mobile');
-device.version = '1.0.3';
+device.version = '1.0.5';
 saveDevice(device);
 
 const $ = (id) => document.getElementById(id);
+const HOST_KEY = 'lan-transfer-host-mode';
+const SERVER_PORT = 8765;
 let refreshing = false;
 let lastSuccess = Date.now();
 let deferredPrompt = null;
+let hostMode = false;
+try { hostMode = localStorage.getItem(HOST_KEY) === '1'; } catch (_) {}
 
 $('deviceName').textContent = device.name;
+if (hostMode) {
+  $('hostBtn').textContent = '关闭';
+  $('hostHint').textContent = '已开启 · 其他手机可发现我';
+}
 
 async function loadInfo() {
   const base = getApiBase();
   if (!base && isNativeApp()) {
-    $('connInfo').textContent = 'v1.0.3 · 正在搜索电脑…';
+    $('connInfo').textContent = 'v1.0.5 · 正在搜索设备…';
     return;
   }
   try {
     const info = await API.get('/api/info');
     const ip = base ? new URL(base).hostname : (info.addresses[0] || location.hostname);
-    $('connInfo').textContent = `v${info.version || '1.0.3'} · 已连接 ${ip}:${info.port}`;
+    const role = hostMode ? '主机' : '已连接';
+    $('connInfo').textContent = `v${info.version || '1.0.5'} · ${role} ${ip}:${info.port}`;
   } catch (_) {
-    $('connInfo').textContent = 'v1.0.3 · 尚未连接电脑';
+    $('connInfo').textContent = 'v1.0.5 · 尚未连接设备';
   }
 }
 
 function acceptDiscovery(info) {
-  if (!info || !info.ip || !info.port) return;
+  if (!info || !info.ip || !info.port || hostMode) return;
   const base = `http://${info.ip}:${info.port}`;
   const changed = getApiBase() !== base;
   setApiBase(base);
-  $('discoveryStatus').textContent = `已发现 ${info.name}${info.version ? ' v' + info.version : ''}`;
-  if (changed) toast(`已自动连接 ${info.name}`);
+  const label = info.host ? '手机主机' : '设备';
+  $('discoveryStatus').textContent = `已发现 ${info.name || label}${info.version ? ' v' + info.version : ''}`;
+  if (changed) toast(`已自动连接 ${info.name || label}`);
   loadInfo();
   refresh();
 }
 
-// UDP 被路由器隔离时的兜底：扫描本地网段，只接受带本应用标识的服务
+// UDP 被路由器隔离时的兜底：扫描本地网段和常见热点网关，只接受带本应用标识的服务
 async function scanFallback() {
   const ip = await UdpDiscovery.getLocalIp();
-  if (!ip || ip.indexOf('.') < 0) return false;
-  const prefix = ip.substring(0, ip.lastIndexOf('.') + 1);
   const hosts = [];
-  for (let i = 1; i <= 254; i++) hosts.push(prefix + i);
+  if (ip && ip.indexOf('.') > 0) {
+    const prefix = ip.substring(0, ip.lastIndexOf('.') + 1);
+    for (let i = 1; i <= 254; i++) hosts.push(prefix + i);
+  }
+  // 一台手机开热点、另一台连接时，热点网关通常是这些地址之一
+  ['192.168.43.1', '192.168.137.1', '192.168.42.1', '192.168.0.1'].forEach((gateway) => {
+    if (hosts.indexOf(gateway) < 0) hosts.push(gateway);
+  });
 
   let found = null;
   for (let start = 0; start < hosts.length && !found; start += 20) {
@@ -55,7 +70,13 @@ async function scanFallback() {
         clearTimeout(timer);
         const data = await res.json();
         if (data && data.app === 'lan-transfer') {
-          return { ip: host, port: data.port || 8765, name: '电脑', version: data.version };
+          return {
+            ip: host,
+            port: data.port || 8765,
+            name: data.host ? '手机主机' : '电脑',
+            version: data.version,
+            host: !!data.host
+          };
         }
       } catch (_) {}
       return null;
@@ -74,18 +95,27 @@ async function initDiscovery() {
     return;
   }
   UdpDiscovery.onDiscovered(acceptDiscovery);
+
+  if (hostMode) {
+    try { await MobileServer.start(device); } catch (_) {}
+    setApiBase(`http://127.0.0.1:${SERVER_PORT}`);
+    $('discoveryStatus').textContent = '主机模式 · 等待其他手机连接';
+    try { await UdpDiscovery.start(device, { port: SERVER_PORT, host: true }); } catch (_) {}
+    return;
+  }
+
   if (getApiBase()) {
     loadInfo();
     refresh();
   }
   try {
-    await UdpDiscovery.start(device);
+    await UdpDiscovery.start(device, { port: 0, host: false });
   } catch (_) {}
   setTimeout(async () => {
-    if (getApiBase()) return;
-    $('discoveryStatus').textContent = '正在搜索电脑…';
+    if (getApiBase() || hostMode) return;
+    $('discoveryStatus').textContent = '正在搜索设备…';
     const ok = await scanFallback();
-    if (!ok) $('discoveryStatus').textContent = '未发现电脑，请确认两端同 Wi-Fi 后点刷新';
+    if (!ok) $('discoveryStatus').textContent = '未发现设备 · 可在一台手机开启主机模式后点刷新';
   }, 6000);
 }
 
@@ -94,10 +124,46 @@ $('refreshBtn').addEventListener('click', async () => {
   if (UdpDiscovery.supported()) {
     try { await UdpDiscovery.refresh(); } catch (_) {}
   }
-  await scanFallback();
-  if (!getApiBase()) $('discoveryStatus').textContent = '仍未发现电脑，请确认两端同 Wi-Fi 后再点刷新';
+  if (!hostMode) await scanFallback();
+  if (!getApiBase() && !hostMode) {
+    $('discoveryStatus').textContent = '仍未发现设备 · 请确认两端同 Wi-Fi 或一台开热点并开启主机模式';
+  }
   loadInfo();
   refresh();
+});
+
+$('hostBtn').addEventListener('click', async () => {
+  if (!MobileServer.supported()) {
+    toast('当前版本不支持主机模式', true);
+    return;
+  }
+  try {
+    if (hostMode) {
+      await MobileServer.stop();
+      hostMode = false;
+      localStorage.removeItem(HOST_KEY);
+      setApiBase('');
+      $('hostBtn').textContent = '开启';
+      $('hostHint').textContent = '关闭 · 可连接其他设备';
+      $('discoveryStatus').textContent = '已关闭主机模式，正在搜索设备…';
+      try { await UdpDiscovery.start(device, { port: 0, host: false }); } catch (_) {}
+      await scanFallback();
+    } else {
+      await MobileServer.start(device);
+      hostMode = true;
+      localStorage.setItem(HOST_KEY, '1');
+      setApiBase(`http://127.0.0.1:${SERVER_PORT}`);
+      $('hostBtn').textContent = '关闭';
+      $('hostHint').textContent = '已开启 · 其他手机可发现我';
+      $('discoveryStatus').textContent = '主机模式已开启 · 等待其他手机连接';
+      try { await UdpDiscovery.start(device, { port: SERVER_PORT, host: true }); } catch (_) {}
+      toast('主机模式已开启');
+    }
+    loadInfo();
+    refresh();
+  } catch (err) {
+    toast(err.message || '切换失败', true);
+  }
 });
 
 async function sendFiles(files) {
@@ -228,7 +294,7 @@ if ('serviceWorker' in navigator && !isNativeApp()) {
 
 startHeartbeat(device);
 initDiscovery();
-if (getApiBase() || !isNativeApp()) refresh();
+if (hostMode || getApiBase() || !isNativeApp()) refresh();
 setInterval(() => {
-  if (getApiBase() || !isNativeApp()) refresh();
+  if (hostMode || getApiBase() || !isNativeApp()) refresh();
 }, 2500);
